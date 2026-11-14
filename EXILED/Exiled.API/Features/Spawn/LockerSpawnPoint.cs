@@ -72,12 +72,21 @@ namespace Exiled.API.Features.Spawn
         /// <param name="locker">The locker to spawn in.</param>
         /// <param name="chamber">The chamber to spawn in. Null when <see cref="UseChamber"/> is false.</param>
         /// <param name="position">The position to spawn in.</param>
-        /// <exception cref="NullReferenceException">No locker was found.</exception>
-        public void GetSpawningInfo(out Locker locker, out Chamber chamber, out Vector3 position)
+        /// <returns>Returns whether the Locker exists.</returns>
+        public bool GetSpawningInfo(out Locker locker, out Chamber chamber, out Vector3 position)
         {
-            locker = Locker.Random(Zone, Type) ?? throw new NullReferenceException($"No locker found of type {Type} in {Zone}.");
+            locker = Locker.Random(Zone, Type);
+            if (locker is null)
+            {
+                chamber = null;
+                position = Vector3.zero;
+                return false;
+            }
+
             chamber = UseChamber ? locker.Chambers.GetRandomValue() : null;
-            position = chamber?.GetRandomSpawnPoint() ?? (Offset == Vector3.zero ? locker.Position : locker.Transform.TransformPoint(Offset));
+            position = chamber?.GetRandomSpawnPoint() ??
+                       (Offset == Vector3.zero ? locker.Position : locker.Transform.TransformPoint(Offset));
+            return true;
         }
     }
 }

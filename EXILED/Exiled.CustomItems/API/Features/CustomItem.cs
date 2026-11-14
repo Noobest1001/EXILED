@@ -589,15 +589,14 @@ namespace Exiled.CustomItems.API.Features
                 Pickup? pickup;
                 if (spawnPoint is LockerSpawnPoint { UseChamber: true } lockerSpawnPoint)
                 {
-                    try
+                    if (lockerSpawnPoint.GetSpawningInfo(out _, out Chamber? chamber, out Vector3 position))
                     {
-                        lockerSpawnPoint.GetSpawningInfo(out _, out Chamber? chamber, out Vector3 position);
                         pickup = Spawn(position);
                         chamber?.AddItem(pickup);
                     }
-                    catch (Exception e)
+                    else
                     {
-                        Log.Error($"CustomItem {Name}({Id} failed to spawn: {e.Message})");
+                        Log.Debug($"CustomItem {Name}({Id}) failed to spawn: Locker");
                         continue;
                     }
                 }
