@@ -45,7 +45,7 @@ namespace Exiled.CustomItems.API.Features
             set
             {
                 if (!value.IsWeapon(false) && value != ItemType.None)
-                    throw new ArgumentOutOfRangeException($"{nameof(Type)}", value, "Invalid weapon type.");
+                    throw new ArgumentOutOfRangeException($"{nameof(Type)}", value, @"Invalid weapon type.");
 
                 base.Type = value;
             }
@@ -60,7 +60,7 @@ namespace Exiled.CustomItems.API.Features
         /// Gets or sets a value indicating how big of a clip the weapon will have.
         /// </summary>
         /// <remarks>Warning for <see cref="ItemType.GunShotgun"/> and <see cref="ItemType.GunRevolver"/>.
-        /// They are not fully compatible with this features.</remarks>
+        /// They are not fully compatible with these features.</remarks>
         public virtual byte ClipSize { get; set; }
 
         /// <summary>

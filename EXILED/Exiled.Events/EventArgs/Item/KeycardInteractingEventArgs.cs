@@ -46,7 +46,7 @@ namespace Exiled.Events.EventArgs.Item
         public KeycardPickup KeycardPickup { get; }
 
         /// <summary>
-        /// Gets the player who's threw the keycard.
+        /// Gets the player who threw the keycard.
         /// </summary>
         public Player Player { get; }
 

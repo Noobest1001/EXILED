@@ -593,6 +593,10 @@ namespace Exiled.CustomItems.API.Features
                     {
                         pickup = Spawn(position);
                         chamber?.AddItem(pickup);
+                        if (lockerSpawnPoint.CanOthers)
+                        {
+                            chamber?.ToBeSpawned = [pickup];
+                        }
                     }
                     else
                     {

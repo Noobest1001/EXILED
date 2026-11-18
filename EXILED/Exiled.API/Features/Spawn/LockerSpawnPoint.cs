@@ -46,6 +46,11 @@ namespace Exiled.API.Features.Spawn
         /// <inheritdoc/>
         public override float Chance { get; set; }
 
+        /// <summary>
+        /// Gets or sets a value indicating whether another Item can spawn with the Custom Item.
+        /// </summary>
+        public bool CanOthers { get; set; } = true;
+
         /// <inheritdoc/>
         [YamlIgnore]
         public override string Name

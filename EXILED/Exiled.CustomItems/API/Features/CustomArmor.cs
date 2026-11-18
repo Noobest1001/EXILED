@@ -35,7 +35,7 @@ namespace Exiled.CustomItems.API.Features
             set
             {
                 if (value != ItemType.None && !value.IsArmor())
-                    throw new ArgumentOutOfRangeException("Type", value, "Invalid armor type.");
+                    throw new ArgumentOutOfRangeException(nameof(Type), value, @"Invalid armor type.");
 
                 base.Type = value;
             }
@@ -60,12 +60,12 @@ namespace Exiled.CustomItems.API.Features
         public virtual int VestEfficacy { get; set; } = 80;
 
         /// <summary>
-        /// Gets or sets the Ammunition limit the player have.
+        /// Gets or sets the Ammunition limit the player has.
         /// </summary>
         public virtual List<ArmorAmmoLimit> AmmoLimits { get; set; } = new();
 
         /// <summary>
-        /// Gets or sets the Item Category limit the player have.
+        /// Gets or sets the Item Category limit the player has.
         /// </summary>
         public virtual List<BodyArmor.ArmorCategoryLimitModifier> CategoryLimits { get; set; } = new();
 
