@@ -19,6 +19,7 @@ namespace Exiled.API.Extensions
 
     using InventorySystem;
     using InventorySystem.Configs;
+    using InventorySystem.Items;
 
     using PlayerRoles;
     using PlayerRoles.FirstPersonControl;
@@ -89,9 +90,9 @@ namespace Exiled.API.Extensions
             RoleTypeId.ChaosConscript or RoleTypeId.ChaosMarauder or RoleTypeId.ChaosRepressor or RoleTypeId.ChaosRifleman or RoleTypeId.ChaosFlamingo => Team.ChaosInsurgency,
             RoleTypeId.Scientist => Team.Scientists,
             RoleTypeId.ClassD => Team.ClassD,
-            RoleTypeId.Scp049 or RoleTypeId.Scp939 or RoleTypeId.Scp0492 or RoleTypeId.Scp079 or RoleTypeId.Scp096 or RoleTypeId.Scp106 or RoleTypeId.Scp173 or RoleTypeId.Scp3114 or RoleTypeId.ZombieFlamingo => Team.SCPs,
+            RoleTypeId.Scp049 or RoleTypeId.Scp939 or RoleTypeId.Scp0492 or RoleTypeId.Scp079 or RoleTypeId.Scp096 or RoleTypeId.Scp106 or RoleTypeId.Scp173 or RoleTypeId.Scp953 or RoleTypeId.Scp3114 or RoleTypeId.ZombieFlamingo => Team.SCPs,
             RoleTypeId.FacilityGuard or RoleTypeId.NtfCaptain or RoleTypeId.NtfPrivate or RoleTypeId.NtfSergeant or RoleTypeId.NtfSpecialist or RoleTypeId.NtfFlamingo => Team.FoundationForces,
-            RoleTypeId.Tutorial => Team.OtherAlive,
+            RoleTypeId.Tutorial or RoleTypeId.DrivableChaosCar => Team.OtherAlive,
             RoleTypeId.Flamingo or RoleTypeId.AlphaFlamingo => Team.Flamingos,
             _ => Team.Dead,
         };
@@ -143,10 +144,10 @@ namespace Exiled.API.Extensions
         };
 
         /// <summary>
-        /// Checks whether a <see cref="RoleTypeId"/> is an <see cref="IFpcRole"/> or not.
+        /// Checks whether a <see cref="RoleTypeId"/> is an <see cref="IFpcRole"/>.
         /// </summary>
         /// <param name="roleType">The <see cref="RoleTypeId"/>.</param>
-        /// <returns>Returns whether <paramref name="roleType"/> is an <see cref="IFpcRole"/> or not.</returns>
+        /// <returns>Returns whether <paramref name="roleType"/> is an <see cref="IFpcRole"/>.</returns>
         public static bool IsFpcRole(this RoleTypeId roleType) => roleType.GetRoleBase() is IFpcRole;
 
         /// <summary>

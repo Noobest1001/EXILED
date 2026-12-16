@@ -25,10 +25,13 @@ namespace Exiled.API.Features.Items
 
     using Extensions;
 
+    using InventorySystem.Items;
     using InventorySystem.Items.Autosync;
     using InventorySystem.Items.Firearms.Attachments;
     using InventorySystem.Items.Firearms.Attachments.Components;
     using InventorySystem.Items.Firearms.Modules;
+
+    using PlayerStatsSystem;
 
     using UnityEngine;
 
@@ -450,16 +453,16 @@ namespace Exiled.API.Features.Items
             if (!Attachments.Any(attachment => (attachment.Name == identifier.Name) && attachment.IsEnabled))
                 return;
 
-            uint code = identifier.Code;
+            // Fallback onto AvailableAttachments' code in case it's 0, as AddAttachment does
+            uint code = identifier.Code == 0
+                ? AvailableAttachments[FirearmType].FirstOrDefault(attId => attId.Name == identifier.Name).Code
+                : identifier.Code;
 
             Base.ApplyAttachmentsCode(Base.GetCurrentAttachmentsCode() & ~code, true);
 
-            // TODO: Not finish
-            /*
-            if (identifier.Name == AttachmentName.Flashlight)
-                Base.Status = new FirearmStatus(Math.Min(Ammo, MaxAmmo), Base.Status.Flags & ~FirearmStatusFlags.FlashlightEnabled, Base.GetCurrentAttachmentsCode());
-            else
-                Base.Status = new FirearmStatus(Math.Min(Ammo, MaxAmmo), Base.Status.Flags, Base.GetCurrentAttachmentsCode());*/
+            // The game's magazine and flashlight modules react to the change themselves (extra ammo goes back to the owner).
+            // ApplyAttachmentsCode does not tell clients, so resend the code as the workstation does.
+            AttachmentCodeSync.ServerResendAttachmentCode(Base);
         }
 
         /// <summary>
@@ -472,12 +475,9 @@ namespace Exiled.API.Features.Items
 
             Base.ApplyAttachmentsCode(Base.GetCurrentAttachmentsCode() & ~code, true);
 
-            // TODO Not finish
-            /*
-            if (attachmentName == AttachmentName.Flashlight)
-                Base.Status = new FirearmStatus(Math.Min(Ammo, MaxAmmo), Base.Status.Flags & ~FirearmStatusFlags.FlashlightEnabled, Base.GetCurrentAttachmentsCode());
-            else
-                Base.Status = new FirearmStatus(Math.Min(Ammo, MaxAmmo), Base.Status.Flags, Base.GetCurrentAttachmentsCode());*/
+            // The game's magazine and flashlight modules react to the change themselves (extra ammo goes back to the owner).
+            // ApplyAttachmentsCode does not tell clients, so resend the code as the workstation does.
+            AttachmentCodeSync.ServerResendAttachmentCode(Base);
         }
 
         /// <summary>
@@ -495,12 +495,9 @@ namespace Exiled.API.Features.Items
 
             Base.ApplyAttachmentsCode(Base.GetCurrentAttachmentsCode() & ~code, true);
 
-            // TODO Not finish
-            /*
-            if (firearmAttachment.Name == AttachmentName.Flashlight)
-                Base.Status = new FirearmStatus(Math.Min(Ammo, MaxAmmo), Base.Status.Flags & ~FirearmStatusFlags.FlashlightEnabled, Base.GetCurrentAttachmentsCode());
-            else
-                Base.Status = new FirearmStatus(Math.Min(Ammo, MaxAmmo), Base.Status.Flags, Base.GetCurrentAttachmentsCode());*/
+            // The game's magazine and flashlight modules react to the change themselves (extra ammo goes back to the owner).
+            // ApplyAttachmentsCode does not tell clients, so resend the code as the workstation does.
+            AttachmentCodeSync.ServerResendAttachmentCode(Base);
         }
 
         /// <summary>
@@ -841,7 +838,7 @@ namespace Exiled.API.Features.Items
                 float maxDist = HitscanHitregModule.FullDamageDistance + HitscanHitregModule.DamageFalloffDistance;
 
                 if (Physics.Raycast(camera.position, camera.forward, out RaycastHit hit, maxDist, HitscanHitregModuleBase.HitregMask))
-                    ImpactEffectsModule.ServerProcessHit(hit, camera.position, true);
+                    ImpactEffectsModule.ServerProcessHit(hit, camera.position, true, new ScpDamageHandler(Server.Host.ReferenceHub, 0, DeathTranslations.Unknown));
             }
         }
 
@@ -851,17 +848,11 @@ namespace Exiled.API.Features.Items
         /// <returns> New <see cref="Firearm"/> object. </returns>
         public override Item Clone()
         {
+            // 15.0 has no fire rate setting anymore; Recoil only applies to firearms with a RecoilPatternModule and does nothing otherwise.
             Firearm cloneableItem = new(Type)
             {
+                Recoil = Recoil,
             };
-
-            // TODO Not finish
-            /*
-            if (cloneableItem.Base is AutomaticFirearm)
-            {
-                cloneableItem.FireRate = FireRate;
-                cloneableItem.Recoil = Recoil;
-            }*/
 
             cloneableItem.AddAttachment(AttachmentIdentifiers);
 

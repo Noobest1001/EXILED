@@ -10,7 +10,6 @@ namespace Exiled.Events.EventArgs.Player
     using System.Collections.Generic;
     using System.Linq;
 
-    using Exiled.API.Enums;
     using Exiled.API.Extensions;
     using Exiled.API.Features;
     using Exiled.API.Features.Pools;
@@ -18,6 +17,7 @@ namespace Exiled.Events.EventArgs.Player
     using Interfaces;
 
     using InventorySystem;
+    using InventorySystem.Items;
 
     using LabApi.Events.Arguments.PlayerEvents;
     using LabApi.Events.Handlers;
@@ -48,7 +48,7 @@ namespace Exiled.Events.EventArgs.Player
         {
             Player = player;
             NewRole = newRole;
-            Reason = (SpawnReason)reason;
+            Reason = reason;
             SpawnFlags = spawnFlags;
         }
 
@@ -82,9 +82,7 @@ namespace Exiled.Events.EventArgs.Player
                 PlayerReceivingLoadoutEventArgs playerReceivingLoadoutEventArgs = new(Player.ReferenceHub, inventory.Items.ToList(), inventory.Ammo, !ShouldPreserveInventory);
                 PlayerEvents.OnReceivingLoadout(playerReceivingLoadoutEventArgs);
                 if (!playerReceivingLoadoutEventArgs.IsAllowed)
-                {
                     return;
-                }
 
                 foreach (ItemType itemType in playerReceivingLoadoutEventArgs.Items)
                     Items.Add(itemType);
@@ -118,7 +116,7 @@ namespace Exiled.Events.EventArgs.Player
         /// <summary>
         /// Gets or sets the reason for their class change.
         /// </summary>
-        public SpawnReason Reason { get; set; }
+        public RoleChangeReason Reason { get; set; }
 
         /// <summary>
         /// Gets or sets the spawn flags for their class change.

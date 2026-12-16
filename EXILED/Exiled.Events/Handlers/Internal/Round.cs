@@ -17,7 +17,6 @@ namespace Exiled.Events.Handlers.Internal
     using Exiled.API.Extensions;
     using Exiled.API.Features;
     using Exiled.API.Features.Core.UserSettings;
-    using Exiled.API.Features.Doors;
     using Exiled.API.Features.Items;
     using Exiled.API.Features.Pools;
     using Exiled.API.Features.Roles;
@@ -34,7 +33,6 @@ namespace Exiled.Events.Handlers.Internal
     using InventorySystem.Items;
     using InventorySystem.Items.Firearms.Attachments;
     using InventorySystem.Items.Firearms.Attachments.Components;
-    using InventorySystem.Items.Usables;
     using InventorySystem.Items.Usables.Scp330;
 
     using Mirror;
@@ -64,9 +62,6 @@ namespace Exiled.Events.Handlers.Internal
         /// <remarks>This is required to check if we can skip writing all the data for a fake role without looking inside the stack trace (very expensive compared to the patch at <see cref="RoleSyncCallerCheck"/>).</remarks>
         internal static bool SendingNewRoleInfo { get; set; }
 
-        /// <inheritdoc cref="Handlers.Player.OnUsedItem" />
-        public static void OnServerOnUsingCompleted(ReferenceHub hub, UsableItem usable) => Handlers.Player.OnUsedItem(new(hub, usable, false));
-
         /// <inheritdoc cref="Handlers.Server.OnWaitingForPlayers" />
         public static void OnWaitingForPlayers()
         {
@@ -84,10 +79,6 @@ namespace Exiled.Events.Handlers.Internal
 
             if (Events.Instance.Config.Debug)
                 Patches.Events.Map.Generating.Benchmark();
-
-            // TODO: Remove when this has been fixed https://git.scpslgame.com/northwood-qa/scpsl-bug-reporting/-/issues/1560
-            Door door = Door.Get(DoorType.Scp079Armory);
-            door.AllowsScp106 = false;
         }
 
         /// <inheritdoc cref="Handlers.Server.OnRestartingRound" />
@@ -113,7 +104,7 @@ namespace Exiled.Events.Handlers.Internal
         /// <inheritdoc cref="Handlers.Player.OnChangingRole(ChangingRoleEventArgs)" />
         public static void OnChangingRole(ChangingRoleEventArgs ev)
         {
-            if (!ev.Player.IsHost && ev.NewRole == RoleTypeId.Spectator && ev.Reason is not SpawnReason.Destroyed && Events.Instance.Config.ShouldDropInventory)
+            if (!ev.Player.IsHost && ev.NewRole == RoleTypeId.Spectator && ev.Reason is not RoleChangeReason.Destroyed && Events.Instance.Config.ShouldDropInventory)
                 ev.Player.Inventory.ServerDropEverything();
         }
 
@@ -278,7 +269,9 @@ namespace Exiled.Events.Handlers.Internal
             return data.Role;
         }
 
-        /// <inheritdoc cref="Handlers.Warhead.OnDetonated()"/>
+        /// <summary>
+        /// Called after the warhead has been detonated. Hooked to <see cref="Handlers.Warhead.Detonated"/>.
+        /// </summary>
         public static void OnWarheadDetonated()
         {
             // fix for black candy
